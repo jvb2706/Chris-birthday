@@ -11,7 +11,7 @@
       --border: #565758;
       --text: #ffffff;
       --green: #538d4e;
-      --yellow: #b59f3b;
+      --yellow: #c9b458;
       --gray: #3a3a3c;
     }
 
@@ -25,23 +25,16 @@
       align-items: center;
     }
 
-    h1 {
-      margin: 16px 0;
-      letter-spacing: 4px;
-    }
+    h1 { margin: 16px 0; letter-spacing: 4px; }
 
     .board {
       display: grid;
-      grid-template-rows: repeat(6, 1fr);
+      grid-template-rows: repeat(10, 1fr);
       gap: 8px;
       margin-top: 20px;
     }
 
-    .row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr); /* 7-letter word */
-      gap: 8px;
-    }
+    .row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 
     .tile {
       width: 50px;
@@ -54,24 +47,47 @@
       font-weight: bold;
       text-transform: uppercase;
       background: var(--bg);
+      transform-style: preserve-3d;
     }
 
-    .correct { background: var(--green); border-color: var(--green); }
-    .present { background: var(--yellow); border-color: var(--yellow); }
-    .absent  { background: var(--gray); border-color: var(--gray); }
+    @media (max-width: 600px) {
+      h1 { font-size: 20px; margin: 10px 0; }
 
-    .keyboard {
-      margin-top: 30px;
-      display: grid;
-      grid-template-rows: repeat(3, auto);
-      gap: 8px;
+      .board { gap: 6px; margin-top: 10px; }
+      .row { gap: 6px; }
+
+      .tile {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+      }
+
+      .keyboard { margin-top: 16px; }
+
+      button.key {
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+
+      button.key.wide {
+        padding: 8px 10px;
+      }
     }
 
-    .key-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
+    .tile.flip { animation: flip 0.6s ease forwards; }
+
+    @keyframes flip {
+      0% { transform: rotateX(0); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0); }
     }
+
+    .correct { background: var(--green); border-color: var(--green); color: #fff; }
+    .present { background: var(--yellow); border-color: var(--yellow); color: #fff; }
+    .absent  { background: var(--gray); border-color: var(--gray); color: #fff; }
+
+    .keyboard { margin-top: 30px; display: grid; gap: 8px; }
+    .key-row { display: flex; justify-content: center; gap: 6px; }
 
     button.key {
       background: #818384;
@@ -83,15 +99,109 @@
       cursor: pointer;
     }
 
-    button.key.wide { padding: 10px 18px; }
-
     button.key.correct { background: var(--green); }
     button.key.present { background: var(--yellow); }
     button.key.absent  { background: var(--gray); }
 
-    .message {
+    .message { margin-top: 16px; min-height: 24px; }
+  
+
+    /* Reveal button modal */
+    .reveal-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .reveal-modal.show { display: flex; }
+
+    .reveal-btn {
+      background: #538d4e;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 20px 28px;
+      font-size: 20px;
+      cursor: pointer;
+      animation: pop 0.4s ease;
+    }
+
+    /* Gift modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-content {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      overflow: hidden;
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .gift-image {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 8px;
+      height: 14px;
+      background-color: hsl(var(--hue), 70%, 60%);
+      opacity: 0.8;
+      animation: fall linear forwards;
+      z-index: 2000;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-body h2 {
+      margin-top: 0;
+    }
+
+    .close-btn {
       margin-top: 16px;
-      min-height: 24px;
+      background: #538d4e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -104,10 +214,34 @@
 
   <div id="message" class="message"></div>
 
+  <!-- Gift Modal -->
+  <!-- Reveal Button Modal -->
+  <div id="revealModal" class="reveal-modal">
+    <button class="reveal-btn" onclick="revealGift()">🎁 Click to reveal gift</button>
+  </div>
+
+  <!-- Gift Modal -->
+  <div id="giftModal" class="modal">
+    <div class="modal-content">
+      <img class="gift-image" src="https://tsedmsmedia.newmindmedia.com/wsimgs/Web_Use-JI_130520_RHSWisley_105_810943643.jpg" alt="RHS Wisley" />
+      <div class="modal-body">
+        <h2>🌸 Happy Birthday Dad! 🌸</h2>
+        <p>
+          Your present is a <strong>gift card for 2 people</strong><br />
+          to visit <strong>any RHS Garden</strong> of your choice.
+        </p>
+        <p>
+          Enjoy💚
+        </p>
+        <button class="close-btn" onclick="closeGift()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const ANSWER = "GARDENS"; // fixed answer
+    const ANSWER = "GARDENS";
     const WORD_LENGTH = ANSWER.length;
-    const MAX_GUESSES = 6;
+    const MAX_GUESSES = 10;
 
     let currentRow = 0;
     let currentCol = 0;
@@ -133,133 +267,148 @@
     }
 
     function createKeyboard() {
-      const rows = [
-        "QWERTYUIOP",
-        "ASDFGHJKL",
-        "ZXCVBNM"
-      ];
-
-      rows.forEach((rowLetters, index) => {
+      ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach((letters, i) => {
         const row = document.createElement("div");
         row.className = "key-row";
-
-        if (index === 2) {
-          row.appendChild(createKey("ENTER", true));
-        }
-
-        rowLetters.split("").forEach(letter => {
-          row.appendChild(createKey(letter));
-        });
-
-        if (index === 2) {
-          row.appendChild(createKey("⌫", true));
-        }
-
+        if (i === 2) row.appendChild(makeKey("ENTER", true));
+        letters.split("").forEach(l => row.appendChild(makeKey(l)));
+        if (i === 2) row.appendChild(makeKey("⌫", true));
         keyboard.appendChild(row);
       });
     }
 
-    function createKey(label, wide = false) {
-      const key = document.createElement("button");
-      key.textContent = label;
-      key.className = "key" + (wide ? " wide" : "");
-      key.onclick = () => handleKey(label);
-      key.id = `key-${label}`;
-      return key;
+    function makeKey(label, wide=false) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.className = "key" + (wide ? " wide" : "");
+      b.id = `key-${label}`;
+      b.onclick = () => handleKey(label);
+      return b;
     }
 
     function handleKey(key) {
       if (gameOver) return;
-
-      if (key === "ENTER") {
-        if (currentCol < WORD_LENGTH) {
-          showMessage("Not enough letters");
-          return;
-        }
-        checkGuess();
-      } else if (key === "⌫") {
-        if (currentCol > 0) {
-          currentCol--;
-          guesses[currentRow][currentCol] = "";
-          updateTile(currentRow, currentCol, "");
-        }
-      } else if (/^[A-Z]$/.test(key)) {
-        if (currentCol < WORD_LENGTH) {
-          guesses[currentRow][currentCol] = key;
-          updateTile(currentRow, currentCol, key);
-          currentCol++;
-        }
+      if (key === "ENTER") return submitGuess();
+      if (key === "⌫") return backspace();
+      if (/^[A-Z]$/.test(key) && currentCol < WORD_LENGTH) {
+        guesses[currentRow][currentCol] = key;
+        document.getElementById(`tile-${currentRow}-${currentCol}`).textContent = key;
+        currentCol++;
       }
     }
 
-    function updateTile(r, c, letter) {
-      const tile = document.getElementById(`tile-${r}-${c}`);
-      tile.textContent = letter;
+    function backspace() {
+      if (currentCol === 0) return;
+      currentCol--;
+      guesses[currentRow][currentCol] = "";
+      document.getElementById(`tile-${currentRow}-${currentCol}`).textContent = "";
     }
 
-    function checkGuess() {
+    function submitGuess() {
+      if (currentCol < WORD_LENGTH) return showMessage("Not enough letters");
       const guess = guesses[currentRow].join("");
-      const answerArray = ANSWER.split("");
+      evaluateGuess(guess);
+    }
+
+    function evaluateGuess(guess) {
+      const answerCounts = {};
+      for (let l of ANSWER) answerCounts[l] = (answerCounts[l] || 0) + 1;
+
       const result = Array(WORD_LENGTH).fill("absent");
 
-      // correct letters
+      // first pass: correct
       for (let i = 0; i < WORD_LENGTH; i++) {
-        if (guess[i] === answerArray[i]) {
+        if (guess[i] === ANSWER[i]) {
           result[i] = "correct";
-          answerArray[i] = null;
+          answerCounts[guess[i]]--;
         }
       }
 
-      // present letters
+      // second pass: present
       for (let i = 0; i < WORD_LENGTH; i++) {
-        if (result[i] === "correct") continue;
-        const idx = answerArray.indexOf(guess[i]);
-        if (idx !== -1) {
+        if (result[i] !== "absent") continue;
+        if (answerCounts[guess[i]] > 0) {
           result[i] = "present";
-          answerArray[idx] = null;
+          answerCounts[guess[i]]--;
         }
       }
 
-      // apply styles
-      for (let i = 0; i < WORD_LENGTH; i++) {
+      result.forEach((state, i) => {
         const tile = document.getElementById(`tile-${currentRow}-${i}`);
-        tile.classList.add(result[i]);
-
-        const keyEl = document.getElementById(`key-${guess[i]}`);
-        if (keyEl) {
-          keyEl.classList.remove("correct", "present", "absent");
-          keyEl.classList.add(result[i]);
-        }
-      }
+        setTimeout(() => {
+          tile.classList.add("flip", state);
+          updateKey(guess[i], state);
+        }, i * 300);
+      });
 
       if (guess === ANSWER) {
-        showMessage("You guessed it! 🎉");
         gameOver = true;
+        setTimeout(() => openGift(), 1800);
         return;
       }
 
       currentRow++;
       currentCol = 0;
-
       if (currentRow === MAX_GUESSES) {
-        showMessage(`Game over! The word was ${ANSWER}`);
         gameOver = true;
+        setTimeout(() => showMessage(`The word was ${ANSWER}`), 1800);
       }
     }
 
-    function showMessage(text) {
-      message.textContent = text;
+    function updateKey(letter, state) {
+      const key = document.getElementById(`key-${letter}`);
+      if (!key) return;
+      if (state === "correct") {
+        key.classList.remove("present","absent");
+        key.classList.add("correct");
+      } else if (state === "present" && !key.classList.contains("correct")) {
+        key.classList.remove("absent");
+        key.classList.add("present");
+      } else if (!key.classList.contains("correct") && !key.classList.contains("present")) {
+        key.classList.add("absent");
+      }
+    }
+
+    function showMessage(msg) {
+      message.textContent = msg;
       setTimeout(() => message.textContent = "", 2000);
     }
 
     document.addEventListener("keydown", e => {
       if (e.key === "Enter") handleKey("ENTER");
       else if (e.key === "Backspace") handleKey("⌫");
-      else if (/^[a-zA-Z]$/.test(e.key)) handleKey(e.key.toUpperCase());
+      else if (/^[a-z]$/i.test(e.key)) handleKey(e.key.toUpperCase());
     });
 
     createBoard();
     createKeyboard();
+
+    function openGift() {
+      document.getElementById("revealModal").classList.add("show");
+      launchConfetti();
+    }
+
+    function revealGift() {
+      document.getElementById("revealModal").classList.remove("show");
+      document.getElementById("giftModal").classList.add("show");
+    }
+
+    function closeGift() {
+      document.getElementById("giftModal").classList.remove("show");
+    }
+
+    
+    function launchConfetti() {
+      for (let i = 0; i < 80; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.animationDuration = 3 + Math.random() * 2 + "s";
+        confetti.style.setProperty("--hue", Math.random() * 360);
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+    }
   </script>
 </body>
 </html>
